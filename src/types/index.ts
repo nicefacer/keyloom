@@ -1,9 +1,9 @@
-import { UserRole } from "@prisma/client";
-
 // Extend Auth.js types to include role
+import "next-auth";
+
 declare module "next-auth" {
   interface User {
-    role?: UserRole;
+    role?: string;
   }
 
   interface Session {
@@ -11,16 +11,9 @@ declare module "next-auth" {
       id: string;
       email: string;
       name: string;
-      role: UserRole;
+      role: string;
       image?: string;
     };
-  }
-}
-
-declare module "next-auth/jwt" {
-  interface JWT {
-    id: string;
-    role: UserRole;
   }
 }
 
