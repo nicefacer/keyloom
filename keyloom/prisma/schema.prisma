@@ -1,0 +1,443 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// ─── Auth.js required models ────────────────────────────────────────
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── Core domain models ─────────────────────────────────────────────
+
+enum UserRole {
+  SELLER
+  BUYER
+  ADMIN
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  FAILED
+}
+
+model User {
+  id                 String             @id @default(cuid())
+  email              String             @unique
+  emailVerified      DateTime?
+  passwordHash       String?
+  name               String?
+  image              String?
+  role               UserRole           @default(BUYER)
+  phone              String?
+  identityVerified   VerificationStatus @default(UNVERIFIED)
+  incomeVerified     VerificationStatus @default(UNVERIFIED)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  accounts           Account[]
+  sessions           Session[]
+  profile            Profile?
+  properties         Property[]         @relation("SellerProperties")
+  offers             Offer[]            @relation("BuyerOffers")
+  sentMessages       Message[]          @relation("SentMessages")
+  receivedMessages   Message[]          @relation("ReceivedMessages")
+  sellerAgreements   Agreement[]        @relation("SellerAgreements")
+  buyerAgreements    Agreement[]        @relation("BuyerAgreements")
+  beneficiaries      Beneficiary[]
+  documents          Document[]
+  healthScores       BuyerHealthScore[]
+  reviewsGiven       Review[]           @relation("ReviewsGiven")
+  reviewsReceived    Review[]           @relation("ReviewsReceived")
+  notifications      Notification[]
+  sellerPayments     Payment[]          @relation("SellerPayments")
+  buyerPayments      Payment[]          @relation("BuyerPayments")
+}
+
+model Profile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  dateOfBirth DateTime?
+  address     String?
+  city        String?
+  state       String?
+  zip         String?
+  bio         String?
+  avatarUrl   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Property ───────────────────────────────────────────────────────
+
+enum PropertyType {
+  SINGLE_FAMILY
+  MULTI_FAMILY
+  CONDO
+  TOWNHOUSE
+  COMMERCIAL
+  LAND
+}
+
+enum PropertyStatus {
+  DRAFT
+  ACTIVE
+  UNDER_AGREEMENT
+  SOLD
+  DELISTED
+}
+
+model Property {
+  id               String         @id @default(cuid())
+  sellerId         String
+  title            String
+  description      String
+  address          String
+  city             String
+  state            String
+  zip              String
+  price            Float
+  downPayment      Float
+  monthlyPayment   Float
+  termYears        Int
+  bedrooms         Int?
+  bathrooms        Float?
+  sqft             Int?
+  yearBuilt        Int?
+  lotSize          Float?
+  propertyType     PropertyType   @default(SINGLE_FAMILY)
+  status           PropertyStatus @default(DRAFT)
+  images           Json?
+  valuationHistory Json?
+  verificationStatus VerificationStatus @default(UNVERIFIED)
+  // Financial analysis fields
+  estimatedRent    Float?
+  propertyTax      Float?
+  insurance        Float?
+  maintenanceEst   Float?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  seller     User        @relation("SellerProperties", fields: [sellerId], references: [id])
+  offers     Offer[]
+  messages   Message[]
+  agreements Agreement[]
+  documents  Document[]
+  reviews    Review[]
+
+  @@index([sellerId])
+  @@index([status])
+  @@index([state, city])
+  @@index([price])
+  @@index([monthlyPayment])
+}
+
+// ─── Offers ─────────────────────────────────────────────────────────
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  COUNTERED
+  WITHDRAWN
+  EXPIRED
+}
+
+model Offer {
+  id                    String      @id @default(cuid())
+  propertyId            String
+  buyerId               String
+  downPaymentOffered    Float
+  monthlyPaymentOffered Float
+  termYears             Int
+  message               String?
+  status                OfferStatus @default(PENDING)
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  property  Property    @relation(fields: [propertyId], references: [id])
+  buyer     User        @relation("BuyerOffers", fields: [buyerId], references: [id])
+  agreement Agreement?
+
+  @@index([propertyId])
+  @@index([buyerId])
+  @@index([status])
+}
+
+// ─── Agreements ─────────────────────────────────────────────────────
+
+enum AgreementStatus {
+  DRAFT
+  PENDING_SIGNATURES
+  ACTIVE
+  COMPLETED
+  DEFAULTED
+  TERMINATED
+}
+
+model Agreement {
+  id                     String          @id @default(cuid())
+  propertyId             String
+  sellerId               String
+  buyerId                String
+  offerId                String          @unique
+  downPayment            Float
+  monthlyPayment         Float
+  termYears              Int
+  interestRate           Float           @default(0)
+  lateFee                Float?
+  gracePeriodDays        Int             @default(15)
+  insuranceObligations   String?
+  maintenanceObligations String?
+  terms                  Json
+  paymentSchedule        Json?
+  status                 AgreementStatus @default(DRAFT)
+  signingStatus          String?         // SENT, VIEWED, SIGNED
+  startDate              DateTime?
+  endDate                DateTime?
+  escrowAmount           Float?
+  escrowStatus           String?         // HELD, RELEASED, REFUNDED
+  defaultNoticeDate      DateTime?
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+
+  property Property  @relation(fields: [propertyId], references: [id])
+  seller   User      @relation("SellerAgreements", fields: [sellerId], references: [id])
+  buyer    User      @relation("BuyerAgreements", fields: [buyerId], references: [id])
+  offer    Offer     @relation(fields: [offerId], references: [id])
+  payments Payment[]
+
+  @@index([sellerId])
+  @@index([buyerId])
+  @@index([status])
+}
+
+// ─── Payments ───────────────────────────────────────────────────────
+
+enum PaymentStatus {
+  SCHEDULED
+  PENDING
+  PAID
+  LATE
+  MISSED
+  REFUNDED
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  agreementId   String
+  sellerId      String
+  buyerId       String
+  amount        Float
+  lateFee       Float         @default(0)
+  dueDate       DateTime
+  paidDate      DateTime?
+  status        PaymentStatus @default(SCHEDULED)
+  transactionId String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  agreement Agreement @relation(fields: [agreementId], references: [id])
+  seller    User      @relation("SellerPayments", fields: [sellerId], references: [id])
+  buyer     User      @relation("BuyerPayments", fields: [buyerId], references: [id])
+
+  @@index([agreementId])
+  @@index([sellerId])
+  @@index([buyerId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+// ─── Beneficiaries ──────────────────────────────────────────────────
+
+enum BeneficiaryRelationship {
+  SPOUSE
+  CHILD
+  TRUST
+  OTHER
+}
+
+model Beneficiary {
+  id           String                  @id @default(cuid())
+  userId       String
+  name         String
+  relationship BeneficiaryRelationship
+  email        String?
+  phone        String?
+  address      String?
+  isPrimary    Boolean                 @default(false)
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─── Documents ──────────────────────────────────────────────────────
+
+enum DocumentType {
+  CONTRACT
+  INSPECTION
+  TITLE
+  TAX
+  DISCLOSURE
+  INSURANCE
+  OTHER
+}
+
+model Document {
+  id         String       @id @default(cuid())
+  userId     String
+  propertyId String?
+  type       DocumentType
+  name       String
+  url        String
+  fileSize   Int?
+  mimeType   String?
+  uploadedAt DateTime     @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property Property? @relation(fields: [propertyId], references: [id])
+
+  @@index([userId])
+  @@index([propertyId])
+  @@index([type])
+}
+
+// ─── Buyer Health Score ─────────────────────────────────────────────
+
+model BuyerHealthScore {
+  id                  String   @id @default(cuid())
+  buyerId             String
+  score               String   // A+, A, B, C, D, F
+  paymentHistory      Float    // 0-100
+  incomeVerification  Float    // 0-100
+  employmentStability Float    // 0-100
+  platformBehavior    Float    // 0-100
+  calculatedAt        DateTime @default(now())
+
+  buyer User @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+
+  @@index([buyerId])
+  @@index([calculatedAt])
+}
+
+// ─── Reviews ────────────────────────────────────────────────────────
+
+model Review {
+  id          String   @id @default(cuid())
+  reviewerId  String
+  revieweeId  String
+  propertyId  String?
+  rating      Int      // 1-5
+  comment     String?
+  factors     Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reviewer User      @relation("ReviewsGiven", fields: [reviewerId], references: [id])
+  reviewee User      @relation("ReviewsReceived", fields: [revieweeId], references: [id])
+  property Property? @relation(fields: [propertyId], references: [id])
+
+  @@index([reviewerId])
+  @@index([revieweeId])
+  @@index([propertyId])
+}
+
+// ─── Notifications ──────────────────────────────────────────────────
+
+enum NotificationType {
+  PAYMENT_RECEIVED
+  PAYMENT_DUE
+  PAYMENT_LATE
+  OFFER_RECEIVED
+  OFFER_ACCEPTED
+  OFFER_REJECTED
+  AGREEMENT_CREATED
+  AGREEMENT_SIGNED
+  MESSAGE_RECEIVED
+  VERIFICATION_COMPLETE
+  DEFAULT_NOTICE
+  SYSTEM
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  read      Boolean          @default(false)
+  metadata  Json?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([read])
+  @@index([createdAt])
+}
+
+// ─── Messages ───────────────────────────────────────────────────────
+
+model Message {
+  id         String   @id @default(cuid())
+  senderId   String
+  receiverId String
+  propertyId String?
+  content    String
+  read       Boolean  @default(false)
+  fileUrl    String?
+  fileName   String?
+  createdAt  DateTime @default(now())
+
+  sender   User      @relation("SentMessages", fields: [senderId], references: [id])
+  receiver User      @relation("ReceivedMessages", fields: [receiverId], references: [id])
+  property Property? @relation(fields: [propertyId], references: [id])
+
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([propertyId])
+  @@index([createdAt])
+}
