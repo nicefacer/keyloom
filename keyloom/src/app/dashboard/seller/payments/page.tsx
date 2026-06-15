@@ -41,19 +41,19 @@ export default async function SellerPayments() {
 
       {/* Summary */}
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border bg-card p-5">
+        <div className="rounded-2xl border border-primary/10 bg-white p-5">
           <p className="text-sm text-muted-foreground">Total Received</p>
           <p className="mt-1 text-2xl font-bold text-primary">
             {formatCurrency(totalReceived)}
           </p>
         </div>
-        <div className="rounded-xl border bg-card p-5">
+        <div className="rounded-2xl border border-primary/10 bg-white p-5">
           <p className="text-sm text-muted-foreground">Late Fees Collected</p>
           <p className="mt-1 text-2xl font-bold">
             {formatCurrency(lateFees)}
           </p>
         </div>
-        <div className="rounded-xl border bg-card p-5">
+        <div className="rounded-2xl border border-primary/10 bg-white p-5">
           <p className="text-sm text-muted-foreground">Late Payments</p>
           <p className="mt-1 text-2xl font-bold">
             {lateCount}
@@ -73,9 +73,9 @@ export default async function SellerPayments() {
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border">
+        <div className="overflow-hidden rounded-2xl border border-primary/10 bg-white shadow-sm">
           <table className="w-full text-sm">
-            <thead className="bg-muted/50">
+            <thead className="bg-gradient-to-r from-primary/5 to-emerald-50">
               <tr>
                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">
                   Date
@@ -97,7 +97,7 @@ export default async function SellerPayments() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-primary/5">
               {payments.map((payment) => (
                 <tr
                   key={payment.id}

@@ -41,7 +41,7 @@ export function NegotiationAssistant({
 
   if (suggestion) {
     return (
-      <div className="rounded-xl border bg-card">
+      <div className="rounded-2xl border border-primary/10 bg-white">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-xs">
@@ -67,7 +67,7 @@ export function NegotiationAssistant({
   }
 
   return (
-    <div className="rounded-xl border bg-card p-4">
+    <div className="rounded-2xl border border-primary/10 bg-white p-4">
       <div className="flex items-center gap-2 mb-3">
         <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-xs">
           ✨

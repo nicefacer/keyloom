@@ -77,7 +77,7 @@ export function AIChatWidget({
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex w-96 flex-col rounded-xl border bg-card shadow-2xl">
+    <div className="fixed bottom-6 right-6 z-50 flex w-96 flex-col rounded-2xl border border-primary/10 bg-white shadow-2xl">
       {/* Header */}
       <div className="flex items-center justify-between border-b px-4 py-3">
         <div className="flex items-center gap-2">

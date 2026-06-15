@@ -7,6 +7,14 @@ async function main() {
   console.log("Seeding database...");
 
   // Clean existing data
+  await prisma.marketplaceOffer.deleteMany();
+  await prisma.marketplaceListing.deleteMany();
+  await prisma.ticketMessage.deleteMany();
+  await prisma.supportTicket.deleteMany();
+  await prisma.forumReply.deleteMany();
+  await prisma.forumPost.deleteMany();
+  await prisma.forumCategory.deleteMany();
+  await prisma.externalProperty.deleteMany();
   await prisma.notification.deleteMany();
   await prisma.review.deleteMany();
   await prisma.buyerHealthScore.deleteMany();
@@ -983,9 +991,614 @@ async function main() {
     ],
   });
 
+  // ─── Wallets ─────────────────────────────────────────────────────
+
+  const walletSeller1 = await prisma.wallet.create({
+    data: {
+      userId: seller1.id,
+      balance: 15420.50,
+      transactions: {
+        create: [
+          { type: "DEPOSIT", amount: 5000, status: "COMPLETED", description: "Initial deposit" },
+          { type: "PAYMENT_RECEIVED", amount: 2400, status: "COMPLETED", description: "Monthly payment from Sarah Mitchell" },
+          { type: "PAYMENT_RECEIVED", amount: 2400, status: "COMPLETED", description: "Monthly payment from Sarah Mitchell" },
+          { type: "PAYMENT_RECEIVED", amount: 2400, status: "COMPLETED", description: "Monthly payment from Sarah Mitchell" },
+          { type: "PAYMENT_RECEIVED", amount: 2400, status: "COMPLETED", description: "Monthly payment from Sarah Mitchell" },
+          { type: "WITHDRAWAL", amount: 1500, status: "COMPLETED", description: "Withdrawal to bank account" },
+          { type: "SUBSCRIPTION_FEE", amount: 29, status: "COMPLETED", description: "PRO plan subscription" },
+          { type: "PAYMENT_RECEIVED", amount: 2400, status: "COMPLETED", description: "Monthly payment from Sarah Mitchell" },
+          { type: "SUBSCRIPTION_FEE", amount: 29, status: "COMPLETED", description: "PRO plan subscription" },
+          { type: "DEPOSIT", amount: 1000, status: "COMPLETED", description: "Additional deposit" },
+          { type: "SUBSCRIPTION_FEE", amount: 29, status: "COMPLETED", description: "PRO plan subscription" },
+          { type: "REFUND", amount: 7.50, status: "COMPLETED", description: "Late fee refund" },
+        ],
+      },
+    },
+  });
+
+  await prisma.wallet.create({
+    data: {
+      userId: seller2.id,
+      balance: 8750.00,
+      transactions: {
+        create: [
+          { type: "DEPOSIT", amount: 3000, status: "COMPLETED", description: "Initial deposit" },
+          { type: "PAYMENT_RECEIVED", amount: 3100, status: "COMPLETED", description: "Monthly payment from David Chen" },
+          { type: "PAYMENT_RECEIVED", amount: 3100, status: "COMPLETED", description: "Monthly payment from David Chen" },
+          { type: "WITHDRAWAL", amount: 500, status: "COMPLETED", description: "Withdrawal to bank account" },
+        ],
+      },
+    },
+  });
+
+  await prisma.wallet.create({
+    data: {
+      userId: seller3.id,
+      balance: 2200.00,
+      transactions: {
+        create: [
+          { type: "DEPOSIT", amount: 2000, status: "COMPLETED", description: "Initial deposit" },
+          { type: "PAYMENT_RECEIVED", amount: 1800, status: "COMPLETED", description: "Monthly payment from Emily Rodriguez" },
+          { type: "WITHDRAWAL", amount: 1600, status: "COMPLETED", description: "Withdrawal to bank account" },
+        ],
+      },
+    },
+  });
+
+  await prisma.wallet.create({
+    data: {
+      userId: buyer1.id,
+      balance: 3250.75,
+      transactions: {
+        create: [
+          { type: "DEPOSIT", amount: 10000, status: "COMPLETED", description: "Initial deposit for down payment" },
+          { type: "PAYMENT_SENT", amount: 2400, status: "COMPLETED", description: "Monthly payment to Margaret Thompson" },
+          { type: "PAYMENT_SENT", amount: 2400, status: "COMPLETED", description: "Monthly payment to Margaret Thompson" },
+          { type: "DEPOSIT", amount: 500, status: "COMPLETED", description: "Additional deposit" },
+          { type: "PAYMENT_SENT", amount: 2400, status: "COMPLETED", description: "Monthly payment to Margaret Thompson" },
+          { type: "SUBSCRIPTION_FEE", amount: 29, status: "COMPLETED", description: "PRO plan subscription" },
+          { type: "DEPOSIT", amount: 500, status: "COMPLETED", description: "Top-up" },
+          { type: "SUBSCRIPTION_FEE", amount: 29, status: "COMPLETED", description: "PRO plan subscription" },
+          { type: "PAYMENT_SENT", amount: 2400, status: "COMPLETED", description: "Monthly payment to Margaret Thompson" },
+          { type: "DEPOSIT", amount: 2000, status: "COMPLETED", description: "Top-up" },
+          { type: "SUBSCRIPTION_FEE", amount: 29, status: "COMPLETED", description: "PRO plan subscription" },
+          { type: "PAYMENT_SENT", amount: 62.25, status: "COMPLETED", description: "Late fee" },
+        ],
+      },
+    },
+  });
+
+  await prisma.wallet.create({
+    data: {
+      userId: buyer2.id,
+      balance: 12500.00,
+      transactions: {
+        create: [
+          { type: "DEPOSIT", amount: 15000, status: "COMPLETED", description: "Initial deposit" },
+          { type: "PAYMENT_SENT", amount: 2500, status: "COMPLETED", description: "Monthly payment" },
+        ],
+      },
+    },
+  });
+
+  await prisma.wallet.create({
+    data: {
+      userId: buyer3.id,
+      balance: 1800.00,
+      transactions: {
+        create: [
+          { type: "DEPOSIT", amount: 3000, status: "COMPLETED", description: "Initial deposit" },
+          { type: "PAYMENT_SENT", amount: 1200, status: "COMPLETED", description: "Monthly payment" },
+        ],
+      },
+    },
+  });
+
+  // ─── Subscriptions ──────────────────────────────────────────────
+
+  await prisma.userSubscription.createMany({
+    data: [
+      {
+        userId: seller1.id,
+        tier: "PRO",
+        status: "ACTIVE",
+        monthlyPrice: 29,
+        startDate: new Date("2025-12-01"),
+        endDate: new Date("2026-07-01"),
+      },
+      {
+        userId: seller2.id,
+        tier: "ENTERPRISE",
+        status: "ACTIVE",
+        monthlyPrice: 99,
+        startDate: new Date("2026-01-15"),
+        endDate: new Date("2026-07-15"),
+      },
+      {
+        userId: seller3.id,
+        tier: "FREE",
+        status: "ACTIVE",
+        monthlyPrice: 0,
+      },
+      {
+        userId: buyer1.id,
+        tier: "PRO",
+        status: "ACTIVE",
+        monthlyPrice: 29,
+        startDate: new Date("2026-02-01"),
+        endDate: new Date("2026-07-01"),
+      },
+      {
+        userId: buyer2.id,
+        tier: "ENTERPRISE",
+        status: "ACTIVE",
+        monthlyPrice: 99,
+        startDate: new Date("2026-03-01"),
+        endDate: new Date("2026-07-01"),
+      },
+      {
+        userId: buyer3.id,
+        tier: "FREE",
+        status: "ACTIVE",
+        monthlyPrice: 0,
+      },
+      {
+        userId: buyer4.id,
+        tier: "PRO",
+        status: "CANCELLED",
+        monthlyPrice: 29,
+        startDate: new Date("2026-01-01"),
+        endDate: new Date("2026-04-01"),
+        cancelledAt: new Date("2026-03-15"),
+      },
+      {
+        userId: buyer5.id,
+        tier: "FREE",
+        status: "ACTIVE",
+        monthlyPrice: 0,
+      },
+    ],
+  });
+
+  // ─── External Properties (Portfolio Import) ──────────────────────
+
+  await prisma.externalProperty.createMany({
+    data: [
+      {
+        userId: buyer1.id,
+        title: "Downtown Austin Duplex",
+        address: "2104 E Cesar Chavez St",
+        city: "Austin",
+        state: "TX",
+        zip: "78702",
+        propertyType: "MULTI_FAMILY",
+        status: "RENTING",
+        purchasePrice: 385000,
+        currentValue: 465000,
+        purchaseDate: new Date("2021-06-15"),
+        monthlyMortgage: 1850,
+        monthlyRent: 3200,
+        bedrooms: 4,
+        bathrooms: 2,
+        sqft: 2100,
+        yearBuilt: 1965,
+        notes: "Both units currently leased, long-term tenants",
+      },
+      {
+        userId: buyer1.id,
+        title: "Pflugerville Investment Home",
+        address: "809 Pecan Creek Dr",
+        city: "Pflugerville",
+        state: "TX",
+        zip: "78660",
+        propertyType: "SINGLE_FAMILY",
+        status: "RENTING",
+        purchasePrice: 275000,
+        currentValue: 320000,
+        purchaseDate: new Date("2022-11-01"),
+        monthlyMortgage: 1450,
+        monthlyRent: 2100,
+        bedrooms: 3,
+        bathrooms: 2,
+        sqft: 1650,
+        yearBuilt: 2008,
+      },
+      {
+        userId: buyer1.id,
+        title: "Lake Travis Vacant Lot",
+        address: "Lot 14, Lakeshore Estates",
+        city: "Lakeway",
+        state: "TX",
+        zip: "78734",
+        propertyType: "LAND",
+        status: "OWNED",
+        purchasePrice: 95000,
+        currentValue: 125000,
+        purchaseDate: new Date("2023-03-20"),
+        notes: "Holding for future build, lake view lot",
+      },
+      {
+        userId: buyer2.id,
+        title: "San Marcos Student Rental",
+        address: "415 Sessom Dr",
+        city: "San Marcos",
+        state: "TX",
+        zip: "78666",
+        propertyType: "SINGLE_FAMILY",
+        status: "RENTING",
+        purchasePrice: 195000,
+        currentValue: 230000,
+        purchaseDate: new Date("2020-08-10"),
+        monthlyMortgage: 980,
+        monthlyRent: 1650,
+        bedrooms: 3,
+        bathrooms: 2,
+        sqft: 1200,
+        yearBuilt: 1992,
+      },
+    ],
+  });
+
+  // ─── Support Tickets ─────────────────────────────────────────────
+
+  const ticket1 = await prisma.supportTicket.create({
+    data: {
+      userId: buyer1.id,
+      subject: "Payment not showing as received",
+      category: "PAYMENT",
+      priority: "HIGH",
+      status: "IN_PROGRESS",
+      messages: {
+        create: [
+          {
+            senderId: buyer1.id,
+            content: "I made my monthly payment on June 1st but it still shows as 'Scheduled' in my dashboard. My bank confirms the funds were withdrawn. Can you check on this?",
+            isStaff: false,
+          },
+          {
+            senderId: admin.id,
+            content: "Hi Sarah, thanks for reaching out. I can see the payment was processed but there was a slight delay in updating the status. I've manually reconciled it — you should see it reflected as 'Paid' now. Please check and let me know if it looks correct.",
+            isStaff: true,
+          },
+          {
+            senderId: buyer1.id,
+            content: "Yes, I can see it's updated now. Thank you for the quick response!",
+            isStaff: false,
+          },
+        ],
+      },
+    },
+  });
+
+  await prisma.supportTicket.create({
+    data: {
+      userId: buyer1.id,
+      subject: "How to download my contract PDF?",
+      category: "AGREEMENT",
+      priority: "LOW",
+      status: "RESOLVED",
+      resolvedAt: new Date("2026-05-20"),
+      messages: {
+        create: [
+          {
+            senderId: buyer1.id,
+            content: "Is there a way to download my agreement as a PDF? I need it for my records.",
+            isStaff: false,
+          },
+          {
+            senderId: admin.id,
+            content: "Absolutely! Go to your Portfolio page, find the property, and click 'Generate Statement'. You can also find all your documents in the Documents section. Let me know if you need anything else!",
+            isStaff: true,
+          },
+        ],
+      },
+    },
+  });
+
+  await prisma.supportTicket.create({
+    data: {
+      userId: seller1.id,
+      subject: "Need help setting up beneficiaries",
+      category: "ACCOUNT",
+      priority: "MEDIUM",
+      status: "OPEN",
+      messages: {
+        create: [
+          {
+            senderId: seller1.id,
+            content: "I want to add my daughter as a beneficiary for my seller income, but I'm not sure what information I need. Can you walk me through the process?",
+            isStaff: false,
+          },
+        ],
+      },
+    },
+  });
+
+  await prisma.supportTicket.create({
+    data: {
+      userId: seller2.id,
+      subject: "Verification stuck at pending",
+      category: "VERIFICATION",
+      priority: "HIGH",
+      status: "WAITING",
+      messages: {
+        create: [
+          {
+            senderId: seller2.id,
+            content: "I submitted my property verification documents 5 days ago but it still shows as 'Pending'. Is this normal?",
+            isStaff: false,
+          },
+          {
+            senderId: admin.id,
+            content: "Hi Robert, property verifications typically take 3-5 business days. I see yours was received and is in the review queue. I've escalated it for priority review — you should get an update within 24 hours.",
+            isStaff: true,
+          },
+        ],
+      },
+    },
+  });
+
+  // ─── Community Forum ─────────────────────────────────────────────
+
+  const cat1 = await prisma.forumCategory.create({
+    data: { name: "General Discussion", description: "Talk about anything related to seller-financed real estate", sortOrder: 1 },
+  });
+  const cat2 = await prisma.forumCategory.create({
+    data: { name: "Seller Tips", description: "Advice and strategies for sellers", sortOrder: 2 },
+  });
+  const cat3 = await prisma.forumCategory.create({
+    data: { name: "Buyer Questions", description: "Questions from buyers about the process", sortOrder: 3 },
+  });
+  const cat4 = await prisma.forumCategory.create({
+    data: { name: "Legal & Compliance", description: "Legal questions and regulatory updates", sortOrder: 4 },
+  });
+  const cat5 = await prisma.forumCategory.create({
+    data: { name: "Success Stories", description: "Share your wins and milestones", sortOrder: 5 },
+  });
+
+  const post1 = await prisma.forumPost.create({
+    data: {
+      categoryId: cat1.id,
+      authorId: seller1.id,
+      title: "Welcome to the Keyloom Community!",
+      content: "Hey everyone! Glad to see the community growing. I'm Margaret, a retired teacher who listed my first property on Keyloom six months ago. The process has been incredibly smooth — I now receive $1,450/month in retirement income from my buyer. If you're new here, don't hesitate to ask questions! We're all learning together.",
+      isPinned: true,
+      views: 142,
+    },
+  });
+
+  const post2 = await prisma.forumPost.create({
+    data: {
+      categoryId: cat2.id,
+      authorId: seller2.id,
+      title: "How I set my monthly payment terms",
+      content: "When I first listed my property, I wasn't sure how to price the monthly payments. Here's what worked for me:\n\n1. Look at comparable rent in your area\n2. Factor in your desired income vs. how quickly you want the property paid off\n3. Consider offering slightly below-market payments to attract more qualified buyers\n4. Always include a reasonable late fee clause (I use 5% after 15 days)\n\nMy property attracted 3 offers within the first month!",
+      views: 89,
+    },
+  });
+
+  const post3 = await prisma.forumPost.create({
+    data: {
+      categoryId: cat3.id,
+      authorId: buyer1.id,
+      title: "First-time buyer: What should I look for?",
+      content: "Hi everyone! I'm Sarah, considering my first seller-financed property purchase. I'm a bit overwhelmed by all the factors — down payment percentage, monthly payment terms, inspection requirements. For those who've been through the process, what were the top 3 things you wish you'd known before starting? Any red flags I should watch out for?",
+      views: 67,
+    },
+  });
+
+  const post4 = await prisma.forumPost.create({
+    data: {
+      categoryId: cat4.id,
+      authorId: admin.id,
+      title: "Important: Updated contract templates for 2026",
+      content: "We've updated our standard contract templates to reflect the latest regulatory changes in Texas and Florida. Key changes include:\n\n- New disclosure requirements for seller-financed transactions over $200,000\n- Updated escrow language per state guidelines\n- Revised default and cure provisions\n\nAll new agreements will automatically use the updated templates. Existing agreements are not affected. Please review the changes in your Documents section.",
+      isPinned: true,
+      views: 234,
+    },
+  });
+
+  const post5 = await prisma.forumPost.create({
+    data: {
+      categoryId: cat5.id,
+      authorId: buyer2.id,
+      title: "6 months in — my experience as a buyer",
+      content: "Just wanted to share my positive experience. I closed on a 3BR in South Austin through Keyloom about 6 months ago. The seller is wonderful, payments are automated, and I'm already building equity. My credit was too low for traditional financing, but seller-financing gave me a real path to homeownership. Total down payment was $15,000 and my monthly is $1,450 — less than I was paying in rent!",
+      views: 156,
+    },
+  });
+
+  // Forum replies
+  await prisma.forumReply.createMany({
+    data: [
+      {
+        postId: post1.id,
+        authorId: buyer1.id,
+        content: "Thanks for the warm welcome, Margaret! This platform has been a game changer for me. Looking forward to being part of this community.",
+      },
+      {
+        postId: post1.id,
+        authorId: seller2.id,
+        content: "Great to see the community growing! I've been a seller on Keyloom for 3 months now and couldn't be happier with the experience.",
+      },
+      {
+        postId: post2.id,
+        authorId: seller1.id,
+        content: "Great advice, Robert! I'd also add that it helps to be transparent about any planned maintenance or repairs — buyers appreciate honesty.",
+      },
+      {
+        postId: post3.id,
+        authorId: seller1.id,
+        content: "Hi Sarah! Top 3 things: 1) Always get a professional inspection — even if the seller provides one. 2) Make sure you understand the default provisions in your contract. 3) Budget for property taxes and insurance on top of your monthly payment. Welcome aboard!",
+      },
+      {
+        postId: post3.id,
+        authorId: buyer2.id,
+        content: "I was in your shoes 6 months ago! My biggest tip: don't rush. Take time to understand the full financial picture — monthly payment, taxes, insurance, and potential maintenance. Keyloom's AI contract explainer is super helpful for understanding the terms.",
+      },
+      {
+        postId: post5.id,
+        authorId: seller1.id,
+        content: "This is exactly why I love this platform! Stories like yours make it all worthwhile. Congratulations on your new home, David!",
+      },
+      {
+        postId: post5.id,
+        authorId: buyer3.id,
+        content: "Inspiring! I'm in a similar situation — credit isn't great but I have steady income. This gives me hope. How long did the whole process take from first offer to closing?",
+      },
+    ],
+  });
+
+  // ─── Digital Marketplace Listings ─────────────────────────────────
+
+  const listing1 = await prisma.marketplaceListing.create({
+    data: {
+      sellerId: seller1.id,
+      title: "8.5% Yield Performing Note — Austin, TX",
+      description: "Seasoned seller-financed note on a 3BR ranch home in South Austin. 36 months of perfect payment history. Buyer (A-rated) has steady self-employment income. This is a solid passive income opportunity with strong fundamentals.",
+      listingType: "NOTE_SALE",
+      askingPrice: 245000,
+      monthlyIncome: 1450,
+      remainingTermMonths: 204,
+      yieldPercent: 8.5,
+      propertyAddress: "4521 Oak Ridge Dr",
+      propertyCity: "Austin",
+      propertyState: "TX",
+      propertyType: "SINGLE_FAMILY",
+      originalPrice: 285000,
+      outstandingBalance: 262000,
+      paymentHistory: "36 months on-time (1 late, cured within grace)",
+      status: "ACTIVE",
+      views: 87,
+      featuredUntil: new Date("2026-07-15"),
+    },
+  });
+
+  const listing2 = await prisma.marketplaceListing.create({
+    data: {
+      sellerId: seller2.id,
+      title: "Premium Scottsdale Income Stream — 7.2% Yield",
+      description: "High-quality income stream from a 4BR family home with pool in a desirable Scottsdale neighborhood. Buyer has A+ health score and has never missed a payment. Property is well-maintained with verified condition. Perfect for passive income investors.",
+      listingType: "INCOME_STREAM",
+      askingPrice: 380000,
+      monthlyIncome: 2200,
+      remainingTermMonths: 228,
+      yieldPercent: 7.2,
+      propertyAddress: "7890 Sunset Blvd",
+      propertyCity: "Scottsdale",
+      propertyState: "AZ",
+      propertyType: "SINGLE_FAMILY",
+      originalPrice: 425000,
+      outstandingBalance: 395000,
+      paymentHistory: "12 months perfect payment history",
+      status: "ACTIVE",
+      views: 134,
+      featuredUntil: new Date("2026-07-01"),
+    },
+  });
+
+  await prisma.marketplaceListing.create({
+    data: {
+      sellerId: seller3.id,
+      title: "Tampa Waterfront Partial Note — 50% Interest",
+      description: "Selling 50% interest in a performing note secured by a waterfront 3BR home in Tampa Bay. Ideal for investors who want exposure to Florida real estate without full capital commitment. Co-ownership agreement included.",
+      listingType: "PARTIAL_NOTE",
+      askingPrice: 175000,
+      monthlyIncome: 975,
+      remainingTermMonths: 216,
+      yieldPercent: 6.7,
+      propertyAddress: "2345 Palm Harbor Dr",
+      propertyCity: "Tampa",
+      propertyState: "FL",
+      propertyType: "SINGLE_FAMILY",
+      originalPrice: 380000,
+      outstandingBalance: 350000,
+      paymentHistory: "6 months on-time",
+      status: "ACTIVE",
+      views: 56,
+    },
+  });
+
+  await prisma.marketplaceListing.create({
+    data: {
+      sellerId: seller2.id,
+      title: "Downtown Scottsdale Condo Note — High Demand Area",
+      description: "Performing note on a modern 2BR condo in Old Town Scottsdale. Strong location fundamentals with rising property values. Buyer verified with stable employment. Monthly income provides consistent cash flow.",
+      listingType: "NOTE_SALE",
+      askingPrice: 275000,
+      monthlyIncome: 1650,
+      remainingTermMonths: 192,
+      yieldPercent: 7.8,
+      propertyAddress: "456 E Camelback Rd Unit 302",
+      propertyCity: "Scottsdale",
+      propertyState: "AZ",
+      propertyType: "CONDO",
+      originalPrice: 310000,
+      outstandingBalance: 288000,
+      paymentHistory: "9 months on-time",
+      status: "ACTIVE",
+      views: 42,
+    },
+  });
+
+  await prisma.marketplaceListing.create({
+    data: {
+      sellerId: seller3.id,
+      title: "Tampa Duplex Cash Flow Note — 9.1% Yield",
+      description: "High-yield note secured by a well-maintained duplex in a growing Tampa neighborhood. The buyer lives in one unit and rents the other, creating strong incentive for continued payments. Excellent cash flow metrics.",
+      listingType: "INCOME_STREAM",
+      askingPrice: 235000,
+      monthlyIncome: 1400,
+      remainingTermMonths: 180,
+      yieldPercent: 9.1,
+      propertyAddress: "678 N Howard Ave",
+      propertyCity: "Tampa",
+      propertyState: "FL",
+      propertyType: "MULTI_FAMILY",
+      originalPrice: 275000,
+      outstandingBalance: 255000,
+      paymentHistory: "18 months on-time",
+      status: "ACTIVE",
+      views: 93,
+    },
+  });
+
+  // Marketplace offers
+  await prisma.marketplaceOffer.create({
+    data: {
+      listingId: listing1.id,
+      buyerId: buyer2.id,
+      offerPrice: 230000,
+      message: "Interested in this note. I have experience managing seller-financed portfolios. Can we discuss terms?",
+      status: "PENDING",
+    },
+  });
+
+  await prisma.marketplaceOffer.create({
+    data: {
+      listingId: listing1.id,
+      buyerId: buyer3.id,
+      offerPrice: 240000,
+      message: "Strong offer at near asking price. Ready to close quickly.",
+      status: "PENDING",
+    },
+  });
+
+  await prisma.marketplaceOffer.create({
+    data: {
+      listingId: listing2.id,
+      buyerId: buyer1.id,
+      offerPrice: 360000,
+      message: "Love the Scottsdale market. Would like to add this to my portfolio.",
+      status: "PENDING",
+    },
+  });
+
   console.log("Seed complete!");
   console.log(`Created: 9 users, 8 properties, 7 offers, 2 agreements, 10 payments`);
   console.log(`Also: 5 health scores, 3 beneficiaries, 6 documents, 8 messages, 3 reviews, 6 notifications`);
+  console.log(`Also: 6 wallets, 8 subscriptions, 4 external properties, 5 forum posts, 4 support tickets`);
+  console.log(`Also: 5 marketplace listings, 3 marketplace offers`);
   console.log(`\nLogin credentials (all accounts): password123`);
   console.log(`  Seller: margaret@example.com, robert@example.com, james@example.com`);
   console.log(`  Buyer: sarah@example.com, david@example.com, emily@example.com, michael@example.com, jessica@example.com`);

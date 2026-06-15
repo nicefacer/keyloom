@@ -1,13 +1,45 @@
 import { prisma } from "@/lib/prisma";
 import { formatCurrency } from "@/lib/utils";
+import { PropertyActions } from "@/components/dashboard/admin/property-actions";
+import { SearchFilterBar } from "@/components/dashboard/admin/search-filter-bar";
+import { Prisma } from "@prisma/client";
 
-export default async function AdminProperties() {
+export default async function AdminProperties({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string }>;
+}) {
+  const { q, status: statusFilter } = await searchParams;
+
+  const where: Prisma.PropertyWhereInput = {};
+  if (q) {
+    where.OR = [
+      { title: { contains: q } },
+      { city: { contains: q } },
+      { state: { contains: q } },
+      { seller: { name: { contains: q } } },
+    ];
+  }
+  if (
+    statusFilter &&
+    ["DRAFT", "ACTIVE", "UNDER_AGREEMENT", "SOLD", "DELISTED"].includes(statusFilter)
+  ) {
+    where.status = statusFilter as Prisma.EnumPropertyStatusFilter;
+  }
+
   const properties = await prisma.property.findMany({
+    where,
     orderBy: { createdAt: "desc" },
     include: {
       seller: { select: { name: true, email: true } },
       _count: { select: { offers: true, agreements: true } },
     },
+  });
+
+  const totalCount = await prisma.property.count();
+  const statusCounts = await prisma.property.groupBy({
+    by: ["status"],
+    _count: true,
   });
 
   const statusColors: Record<string, string> = {
@@ -25,18 +57,19 @@ export default async function AdminProperties() {
           Property Moderation
         </h1>
         <p className="text-muted-foreground">
-          {properties.length} total listings
+          {totalCount} total listings
+          {(q || statusFilter) && ` · ${properties.length} matching`}
         </p>
       </div>
 
       {/* Summary */}
       <div className="mb-6 grid gap-4 sm:grid-cols-4">
-        {["ACTIVE", "UNDER_AGREEMENT", "DRAFT", "DELISTED"].map((status) => {
-          const count = properties.filter((p) => p.status === status).length;
+        {["ACTIVE", "UNDER_AGREEMENT", "DRAFT", "DELISTED"].map((s) => {
+          const count = statusCounts.find((c) => c.status === s)?._count || 0;
           return (
-            <div key={status} className="rounded-xl border bg-card p-4">
+            <div key={s} className="rounded-2xl border border-primary/10 bg-white p-4">
               <p className="text-xs text-muted-foreground">
-                {status.replace("_", " ")}
+                {s.replace("_", " ")}
               </p>
               <p className="mt-1 text-2xl font-bold">{count}</p>
             </div>
@@ -44,9 +77,34 @@ export default async function AdminProperties() {
         })}
       </div>
 
-      <div className="overflow-hidden rounded-xl border">
+      <SearchFilterBar
+        placeholder="Search by title, city, state, or seller..."
+        filterKey="status"
+        filterLabel="Status"
+        filterOptions={[
+          { label: "Active", value: "ACTIVE" },
+          { label: "Draft", value: "DRAFT" },
+          { label: "Under Agreement", value: "UNDER_AGREEMENT" },
+          { label: "Delisted", value: "DELISTED" },
+          { label: "Sold", value: "SOLD" },
+        ]}
+      />
+
+      {properties.length === 0 ? (
+        <div className="rounded-xl border bg-card p-12 text-center">
+          <p className="text-lg font-medium text-muted-foreground">
+            {q || statusFilter ? "No properties match your search" : "No properties yet"}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {q || statusFilter
+              ? "Try adjusting your search or filters."
+              : "Properties will appear here once sellers create listings."}
+          </p>
+        </div>
+      ) : (
+      <div className="overflow-hidden rounded-2xl border border-primary/10 bg-white shadow-sm">
         <table className="w-full text-sm">
-          <thead className="bg-muted/50">
+          <thead className="bg-gradient-to-r from-primary/5 to-emerald-50">
             <tr>
               <th className="px-4 py-3 text-left font-medium text-muted-foreground">
                 Property
@@ -69,9 +127,12 @@ export default async function AdminProperties() {
               <th className="px-4 py-3 text-right font-medium text-muted-foreground">
                 Listed
               </th>
+              <th className="px-4 py-3 text-right font-medium text-muted-foreground">
+                Actions
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-primary/5">
             {properties.map((property) => (
               <tr key={property.id} className="hover:bg-muted/30">
                 <td className="px-4 py-3">
@@ -106,11 +167,18 @@ export default async function AdminProperties() {
                 <td className="px-4 py-3 text-right text-muted-foreground">
                   {new Date(property.createdAt).toLocaleDateString()}
                 </td>
+                <td className="px-4 py-3 text-right">
+                  <PropertyActions
+                    propertyId={property.id}
+                    status={property.status}
+                  />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      )}
     </div>
   );
 }

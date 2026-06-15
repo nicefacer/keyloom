@@ -51,7 +51,7 @@ export function VerificationFlow({
 
   if (step === "identity") {
     return (
-      <div className="rounded-xl border bg-card p-6">
+      <div className="rounded-2xl border border-primary/10 bg-white p-6">
         <h2 className="mb-4 text-lg font-semibold">Identity Verification</h2>
         <p className="mb-6 text-sm text-muted-foreground">
           Powered by Persona (mock). Your information is encrypted and secure.
@@ -125,7 +125,7 @@ export function VerificationFlow({
 
   if (step === "income") {
     return (
-      <div className="rounded-xl border bg-card p-6">
+      <div className="rounded-2xl border border-primary/10 bg-white p-6">
         <h2 className="mb-4 text-lg font-semibold">Income Verification</h2>
         <p className="mb-6 text-sm text-muted-foreground">
           Connect your bank account via Plaid (mock) to verify income.
@@ -161,7 +161,7 @@ export function VerificationFlow({
   return (
     <div className="space-y-4">
       {/* Identity Verification */}
-      <div className="rounded-xl border bg-card p-6">
+      <div className="rounded-2xl border border-primary/10 bg-white p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div
@@ -196,7 +196,7 @@ export function VerificationFlow({
       </div>
 
       {/* Income Verification */}
-      <div className="rounded-xl border bg-card p-6">
+      <div className="rounded-2xl border border-primary/10 bg-white p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div
@@ -231,7 +231,7 @@ export function VerificationFlow({
       </div>
 
       {/* Status Summary */}
-      <div className="rounded-xl border bg-card p-6">
+      <div className="rounded-2xl border border-primary/10 bg-white p-6">
         <h3 className="mb-3 font-semibold">Verification Status</h3>
         <div className="flex items-center gap-4">
           <div className="flex-1">

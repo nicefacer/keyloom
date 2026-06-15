@@ -134,19 +134,19 @@ export default async function BuyerReputation() {
 
       {/* Payment Stats */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border bg-card p-5">
+        <div className="rounded-2xl border border-primary/10 bg-white p-5">
           <p className="text-sm text-muted-foreground">On-time Payments</p>
           <p className="mt-1 text-2xl font-bold text-green-600">
             {totalOnTime}
           </p>
         </div>
-        <div className="rounded-xl border bg-card p-5">
+        <div className="rounded-2xl border border-primary/10 bg-white p-5">
           <p className="text-sm text-muted-foreground">Late Payments</p>
           <p className="mt-1 text-2xl font-bold text-orange-600">
             {totalLate}
           </p>
         </div>
-        <div className="rounded-xl border bg-card p-5">
+        <div className="rounded-2xl border border-primary/10 bg-white p-5">
           <p className="text-sm text-muted-foreground">On-time Rate</p>
           <p className="mt-1 text-2xl font-bold">{stats.onTimeRate}%</p>
         </div>
@@ -156,9 +156,9 @@ export default async function BuyerReputation() {
       {healthScores.length > 1 && (
         <div className="mt-8">
           <h2 className="mb-4 text-lg font-semibold">Score History</h2>
-          <div className="overflow-hidden rounded-xl border">
+          <div className="overflow-hidden rounded-2xl border border-primary/10 bg-white shadow-sm">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-gradient-to-r from-primary/5 to-emerald-50">
                 <tr>
                   <th className="px-4 py-3 text-left font-medium text-muted-foreground">
                     Date
@@ -180,7 +180,7 @@ export default async function BuyerReputation() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-primary/5">
                 {healthScores.map((hs) => (
                   <tr key={hs.id}>
                     <td className="px-4 py-3">

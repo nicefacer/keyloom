@@ -50,7 +50,7 @@ export function BeneficiaryManager({
   return (
     <div>
       {initial.length === 0 && !showForm ? (
-        <div className="rounded-xl border bg-card p-12 text-center">
+        <div className="rounded-2xl border border-primary/10 bg-white p-12 text-center">
           <p className="text-lg font-medium">No beneficiaries added</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Add a beneficiary to ensure your income stream is protected
@@ -68,7 +68,7 @@ export function BeneficiaryManager({
             {initial.map((b) => (
               <div
                 key={b.id}
-                className="flex items-center justify-between rounded-xl border bg-card p-5"
+                className="flex items-center justify-between rounded-2xl border border-primary/10 bg-white p-5"
               >
                 <div>
                   <div className="flex items-center gap-2">
@@ -111,7 +111,7 @@ export function BeneficiaryManager({
       {showForm && (
         <form
           action={handleAdd}
-          className="mt-4 space-y-4 rounded-xl border bg-card p-6"
+          className="mt-4 space-y-4 rounded-2xl border border-primary/10 bg-white p-6"
         >
           <h3 className="font-semibold">Add Beneficiary</h3>
           <div className="grid gap-4 sm:grid-cols-2">

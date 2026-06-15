@@ -31,7 +31,7 @@ export default async function SellerMessages() {
             <Link
               key={`${conv.otherUser?.id}-${conv.property?.id}`}
               href={`/dashboard/seller/messages/${conv.otherUser?.id}${conv.property ? `?propertyId=${conv.property.id}` : ""}`}
-              className="flex items-center gap-4 rounded-xl border bg-card p-4 transition hover:border-primary/50 hover:shadow-sm"
+              className="flex items-center gap-4 rounded-2xl border border-primary/10 bg-white p-4 transition hover:border-primary/50 hover:shadow-sm"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-sm font-medium">
                 {conv.otherUser?.name?.charAt(0) || "?"}

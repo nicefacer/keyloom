@@ -25,7 +25,7 @@ export default async function BuyerDashboard() {
 
       {/* Stats Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border bg-card p-6">
+        <div className="rounded-2xl border border-primary/10 bg-white p-6">
           <p className="text-sm font-medium text-muted-foreground">
             Properties Owned
           </p>
@@ -34,7 +34,7 @@ export default async function BuyerDashboard() {
             Active agreements
           </p>
         </div>
-        <div className="rounded-xl border bg-card p-6">
+        <div className="rounded-2xl border border-primary/10 bg-white p-6">
           <p className="text-sm font-medium text-muted-foreground">
             Equity Built
           </p>
@@ -63,7 +63,7 @@ export default async function BuyerDashboard() {
             </div>
           </div>
         </div>
-        <div className="rounded-xl border bg-card p-6">
+        <div className="rounded-2xl border border-primary/10 bg-white p-6">
           <p className="text-sm font-medium text-muted-foreground">
             Monthly Obligations
           </p>
@@ -74,7 +74,7 @@ export default async function BuyerDashboard() {
             Total monthly payments
           </p>
         </div>
-        <div className="rounded-xl border bg-card p-6">
+        <div className="rounded-2xl border border-primary/10 bg-white p-6">
           <p className="text-sm font-medium text-muted-foreground">
             Next Payment
           </p>
@@ -101,7 +101,7 @@ export default async function BuyerDashboard() {
 
       {/* Credit Progress + Health Score */}
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border bg-card p-6">
+        <div className="rounded-2xl border border-primary/10 bg-white p-6">
           <h2 className="text-lg font-semibold">Credit Progress</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Based on your payment history
@@ -126,7 +126,7 @@ export default async function BuyerDashboard() {
         </div>
 
         {stats.latestScore && (
-          <div className="rounded-xl border bg-card p-6">
+          <div className="rounded-2xl border border-primary/10 bg-white p-6">
             <h2 className="text-lg font-semibold">Health Score</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Your platform trust rating
@@ -182,7 +182,7 @@ export default async function BuyerDashboard() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Link
             href="/dashboard/buyer/discover"
-            className="flex items-center gap-4 rounded-xl border bg-card p-5 transition hover:border-primary/50 hover:shadow-sm"
+            className="flex items-center gap-4 rounded-2xl border border-primary/10 bg-white p-5 transition hover:border-primary/50 hover:shadow-sm"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-lg font-bold text-primary">
               S
@@ -196,7 +196,7 @@ export default async function BuyerDashboard() {
           </Link>
           <Link
             href="/dashboard/buyer/portfolio"
-            className="flex items-center gap-4 rounded-xl border bg-card p-5 transition hover:border-primary/50 hover:shadow-sm"
+            className="flex items-center gap-4 rounded-2xl border border-primary/10 bg-white p-5 transition hover:border-primary/50 hover:shadow-sm"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-lg">
               P
@@ -210,7 +210,7 @@ export default async function BuyerDashboard() {
           </Link>
           <Link
             href="/dashboard/buyer/payments"
-            className="flex items-center gap-4 rounded-xl border bg-card p-5 transition hover:border-primary/50 hover:shadow-sm"
+            className="flex items-center gap-4 rounded-2xl border border-primary/10 bg-white p-5 transition hover:border-primary/50 hover:shadow-sm"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-lg">
               $
@@ -231,7 +231,7 @@ export default async function BuyerDashboard() {
           <h2 className="mb-4 text-lg font-semibold">Ownership Progress</h2>
           <div className="space-y-4">
             {portfolioProgress.map((p) => (
-              <div key={p.agreementId} className="rounded-xl border bg-card p-6">
+              <div key={p.agreementId} className="rounded-2xl border border-primary/10 bg-white p-6">
                 <div className="flex items-start justify-between">
                   <div>
                     <h3 className="font-semibold">{p.property.title}</h3>

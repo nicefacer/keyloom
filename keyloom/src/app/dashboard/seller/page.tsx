@@ -28,7 +28,7 @@ export default async function SellerDashboard() {
       {/* Stats Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Monthly Retirement Income */}
-        <div className="rounded-xl border bg-card p-6">
+        <div className="rounded-2xl border border-primary/10 bg-white p-6">
           <p className="text-sm font-medium text-muted-foreground">
             Monthly Retirement Income
           </p>
@@ -61,7 +61,7 @@ export default async function SellerDashboard() {
         </div>
 
         {/* Portfolio Value */}
-        <div className="rounded-xl border bg-card p-6">
+        <div className="rounded-2xl border border-primary/10 bg-white p-6">
           <p className="text-sm font-medium text-muted-foreground">
             Portfolio Value
           </p>
@@ -89,7 +89,7 @@ export default async function SellerDashboard() {
         </div>
 
         {/* Buyer Health Score */}
-        <div className="rounded-xl border bg-card p-6">
+        <div className="rounded-2xl border border-primary/10 bg-white p-6">
           <p className="text-sm font-medium text-muted-foreground">
             Buyer Health Score
           </p>
@@ -143,7 +143,7 @@ export default async function SellerDashboard() {
         </div>
 
         {/* Next Expected Payment */}
-        <div className="rounded-xl border bg-card p-6">
+        <div className="rounded-2xl border border-primary/10 bg-white p-6">
           <p className="text-sm font-medium text-muted-foreground">
             Next Expected Payment
           </p>
@@ -182,7 +182,7 @@ export default async function SellerDashboard() {
         <div className="grid gap-4 sm:grid-cols-3">
           <a
             href="/dashboard/seller/properties/new"
-            className="flex items-center gap-4 rounded-xl border bg-card p-5 transition hover:border-primary/50 hover:shadow-sm"
+            className="flex items-center gap-4 rounded-2xl border border-primary/10 bg-white p-5 transition hover:border-primary/50 hover:shadow-sm"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-lg font-bold text-primary">
               +
@@ -196,7 +196,7 @@ export default async function SellerDashboard() {
           </a>
           <a
             href="/dashboard/seller/offers"
-            className="flex items-center gap-4 rounded-xl border bg-card p-5 transition hover:border-primary/50 hover:shadow-sm"
+            className="flex items-center gap-4 rounded-2xl border border-primary/10 bg-white p-5 transition hover:border-primary/50 hover:shadow-sm"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-lg">
               &#9993;
@@ -210,7 +210,7 @@ export default async function SellerDashboard() {
           </a>
           <a
             href="/dashboard/seller/payments"
-            className="flex items-center gap-4 rounded-xl border bg-card p-5 transition hover:border-primary/50 hover:shadow-sm"
+            className="flex items-center gap-4 rounded-2xl border border-primary/10 bg-white p-5 transition hover:border-primary/50 hover:shadow-sm"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-lg">
               $
@@ -256,7 +256,7 @@ export default async function SellerDashboard() {
       )}
 
       {/* Retirement Income Forecast */}
-      <div className="mt-8 rounded-xl border bg-card p-6">
+      <div className="mt-8 rounded-2xl border border-primary/10 bg-white p-6">
         <h2 className="mb-2 text-lg font-semibold">
           Retirement Income Forecast
         </h2>

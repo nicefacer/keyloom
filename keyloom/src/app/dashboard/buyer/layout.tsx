@@ -1,5 +1,6 @@
 import { Sidebar } from "@/components/layout/sidebar";
 import { DashboardHeader } from "@/components/layout/dashboard-header";
+import { DashboardFooter } from "@/components/layout/dashboard-footer";
 
 export default function BuyerDashboardLayout({
   children,
@@ -14,6 +15,7 @@ export default function BuyerDashboardLayout({
         <main className="flex-1 overflow-y-auto">
           <div className="mx-auto max-w-6xl p-6 lg:p-8">{children}</div>
         </main>
+        <DashboardFooter />
       </div>
     </>
   );

@@ -75,7 +75,7 @@ export function SigningFlow({ agreementId }: { agreementId: string }) {
 
   if (checking) {
     return (
-      <div className="rounded-xl border bg-card p-6">
+      <div className="rounded-2xl border border-primary/10 bg-white p-6">
         <p className="text-sm text-muted-foreground">Loading signing status...</p>
       </div>
     );
@@ -92,7 +92,7 @@ export function SigningFlow({ agreementId }: { agreementId: string }) {
     : -1;
 
   return (
-    <div className="rounded-xl border bg-card p-6">
+    <div className="rounded-2xl border border-primary/10 bg-white p-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold">E-Signature</h3>
         {status && (

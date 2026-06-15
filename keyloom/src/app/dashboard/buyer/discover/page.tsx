@@ -17,7 +17,7 @@ export default async function BuyerDiscover() {
       </div>
 
       {/* Search Filters */}
-      <div className="mb-6 grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-4">
+      <div className="mb-6 grid gap-3 rounded-2xl border border-primary/10 bg-white p-4 sm:grid-cols-4">
         <div>
           <label className="mb-1 block text-xs font-medium text-muted-foreground">
             State

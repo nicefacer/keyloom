@@ -47,7 +47,7 @@ export default async function SellerAgreements() {
       ) : (
         <div className="space-y-6">
           {agreements.map((agreement) => (
-            <div key={agreement.id} className="rounded-xl border bg-card">
+            <div key={agreement.id} className="rounded-2xl border border-primary/10 bg-white shadow-sm">
               <div className="border-b p-6">
                 <div className="flex items-start justify-between">
                   <div>

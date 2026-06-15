@@ -41,7 +41,7 @@ export default async function SellerOffers() {
             return (
               <div
                 key={offer.id}
-                className="rounded-xl border bg-card p-6"
+                className="rounded-2xl border border-primary/10 bg-white p-6"
               >
                 <div className="flex items-start justify-between">
                   <div>

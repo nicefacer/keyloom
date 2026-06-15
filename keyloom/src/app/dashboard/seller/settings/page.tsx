@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { ProfileSettingsForm } from "@/components/dashboard/settings/profile-settings-form";
+import { NotificationPreferences } from "@/components/dashboard/settings/notification-preferences";
 
 export default async function SellerSettings() {
   const session = await auth();
@@ -14,6 +15,7 @@ export default async function SellerSettings() {
       name: true,
       email: true,
       phone: true,
+      image: true,
       identityVerified: true,
       incomeVerified: true,
       role: true,
@@ -32,6 +34,9 @@ export default async function SellerSettings() {
         </p>
       </div>
       <ProfileSettingsForm user={user} />
+      <div className="mt-8">
+        <NotificationPreferences />
+      </div>
     </div>
   );
 }

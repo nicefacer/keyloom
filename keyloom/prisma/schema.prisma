@@ -90,6 +90,18 @@ model User {
   notifications      Notification[]
   sellerPayments     Payment[]          @relation("SellerPayments")
   buyerPayments      Payment[]          @relation("BuyerPayments")
+  successStories     SuccessStory[]
+  interviewBookings  InterviewBooking[]
+  blogPosts          BlogPost[]
+  wallet             Wallet?
+  subscription       UserSubscription?
+  externalProperties ExternalProperty[]
+  forumPosts         ForumPost[]
+  forumReplies       ForumReply[]
+  supportTickets     SupportTicket[]
+  ticketMessages     TicketMessage[]   @relation("TicketMessages")
+  marketplaceListings MarketplaceListing[]
+  marketplaceOffers   MarketplaceOffer[]
 }
 
 model Profile {
@@ -100,10 +112,11 @@ model Profile {
   city        String?
   state       String?
   zip         String?
-  bio         String?
-  avatarUrl   String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  bio               String?
+  avatarUrl         String?
+  notificationPrefs Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -162,8 +175,9 @@ model Property {
   offers     Offer[]
   messages   Message[]
   agreements Agreement[]
-  documents  Document[]
-  reviews    Review[]
+  documents      Document[]
+  reviews        Review[]
+  successStories SuccessStory[]
 
   @@index([sellerId])
   @@index([status])
@@ -417,6 +431,405 @@ model Notification {
   @@index([userId])
   @@index([read])
   @@index([createdAt])
+}
+
+// ─── Success Stories ────────────────────────────────────────────────
+
+enum StoryStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  FEATURED
+  REJECTED
+}
+
+model SuccessStory {
+  id          String      @id @default(cuid())
+  userId      String
+  title       String
+  content     String
+  excerpt     String?
+  propertyId  String?
+  metric      String?
+  status      StoryStatus @default(DRAFT)
+  adminNotes  String?
+  publishedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property Property? @relation(fields: [propertyId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+}
+
+// ─── Interview Bookings ─────────────────────────────────────────────
+
+enum InterviewStatus {
+  REQUESTED
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+model InterviewBooking {
+  id            String          @id @default(cuid())
+  userId        String
+  preferredDate DateTime?
+  scheduledDate DateTime?
+  duration      Int             @default(30)
+  notes         String?
+  adminNotes    String?
+  status        InterviewStatus @default(REQUESTED)
+  meetingLink   String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+}
+
+// ─── Blog Posts ─────────────────────────────────────────────────────
+
+enum BlogPostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model BlogPost {
+  id            String         @id @default(cuid())
+  authorId      String
+  title         String
+  slug          String         @unique
+  content       String
+  excerpt       String?
+  coverImage    String?
+  tags          Json?
+  category      String?
+  storyId       String?
+  canvaDesignId String?
+  status        BlogPostStatus @default(DRAFT)
+  publishedAt   DateTime?
+  views         Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  author User @relation(fields: [authorId], references: [id])
+
+  @@index([authorId])
+  @@index([status])
+  @@index([slug])
+  @@index([category])
+}
+
+// ─── Wallet ─────────────────────────────────────────────────────────
+
+model Wallet {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  balance   Float    @default(0)
+  currency  String   @default("USD")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions WalletTransaction[]
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  TRANSFER_IN
+  TRANSFER_OUT
+  PAYMENT_RECEIVED
+  PAYMENT_SENT
+  ESCROW_HOLD
+  ESCROW_RELEASE
+  SUBSCRIPTION_FEE
+  REFUND
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+model WalletTransaction {
+  id          String            @id @default(cuid())
+  walletId    String
+  type        TransactionType
+  amount      Float
+  fee         Float             @default(0)
+  status      TransactionStatus @default(PENDING)
+  description String?
+  reference   String?
+  metadata    Json?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([walletId])
+  @@index([type])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ─── Subscriptions ──────────────────────────────────────────────────
+
+enum SubscriptionTier {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  EXPIRED
+  PAST_DUE
+}
+
+model UserSubscription {
+  id             String             @id @default(cuid())
+  userId         String             @unique
+  tier           SubscriptionTier   @default(FREE)
+  status         SubscriptionStatus @default(ACTIVE)
+  monthlyPrice   Float              @default(0)
+  startDate      DateTime           @default(now())
+  endDate        DateTime?
+  cancelledAt    DateTime?
+  trialEndsAt    DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Support Tickets ────────────────────────────────────────────────
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketCategory {
+  ACCOUNT
+  PAYMENT
+  PROPERTY
+  AGREEMENT
+  TECHNICAL
+  VERIFICATION
+  OTHER
+}
+
+model SupportTicket {
+  id          String         @id @default(cuid())
+  userId      String
+  subject     String
+  category    TicketCategory @default(OTHER)
+  priority    TicketPriority @default(MEDIUM)
+  status      TicketStatus   @default(OPEN)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  resolvedAt  DateTime?
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages TicketMessage[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([priority])
+  @@index([createdAt])
+}
+
+model TicketMessage {
+  id        String   @id @default(cuid())
+  ticketId  String
+  senderId  String
+  content   String
+  isStaff   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender User          @relation("TicketMessages", fields: [senderId], references: [id])
+
+  @@index([ticketId])
+}
+
+// ─── Community Forum ────────────────────────────────────────────────
+
+model ForumCategory {
+  id          String      @id @default(cuid())
+  name        String      @unique
+  description String?
+  icon        String?
+  sortOrder   Int         @default(0)
+  createdAt   DateTime    @default(now())
+
+  posts ForumPost[]
+}
+
+model ForumPost {
+  id         String       @id @default(cuid())
+  categoryId String
+  authorId   String
+  title      String
+  content    String
+  isPinned   Boolean      @default(false)
+  isLocked   Boolean      @default(false)
+  views      Int          @default(0)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  category ForumCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  author   User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  replies  ForumReply[]
+
+  @@index([categoryId])
+  @@index([authorId])
+  @@index([createdAt])
+}
+
+model ForumReply {
+  id        String   @id @default(cuid())
+  postId    String
+  authorId  String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post   ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([authorId])
+}
+
+// ─── External Properties (Portfolio Import) ────────────────────────
+
+enum ExternalPropertyStatus {
+  OWNED
+  SOLD
+  RENTING
+}
+
+model ExternalProperty {
+  id              String                 @id @default(cuid())
+  userId          String
+  title           String
+  address         String
+  city            String
+  state           String
+  zip             String
+  propertyType    PropertyType           @default(SINGLE_FAMILY)
+  status          ExternalPropertyStatus @default(OWNED)
+  purchasePrice   Float
+  currentValue    Float
+  purchaseDate    DateTime?
+  monthlyMortgage Float?
+  monthlyRent     Float?
+  bedrooms        Int?
+  bathrooms       Float?
+  sqft            Int?
+  yearBuilt       Int?
+  notes           String?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─── Digital Marketplace ────────────────────────────────────────────
+
+enum MarketplaceListingType {
+  NOTE_SALE
+  INCOME_STREAM
+  PARTIAL_NOTE
+}
+
+enum MarketplaceListingStatus {
+  ACTIVE
+  PENDING
+  SOLD
+  CANCELLED
+}
+
+model MarketplaceListing {
+  id              String                   @id @default(cuid())
+  sellerId        String
+  title           String
+  description     String
+  listingType     MarketplaceListingType   @default(NOTE_SALE)
+  askingPrice     Float
+  monthlyIncome   Float
+  remainingTermMonths Int
+  yieldPercent    Float
+  propertyAddress String
+  propertyCity    String
+  propertyState   String
+  propertyType    PropertyType             @default(SINGLE_FAMILY)
+  originalPrice   Float?
+  outstandingBalance Float?
+  paymentHistory  String?
+  status          MarketplaceListingStatus @default(ACTIVE)
+  views           Int                      @default(0)
+  featuredUntil   DateTime?
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+
+  seller User               @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  offers MarketplaceOffer[]
+
+  @@index([sellerId])
+  @@index([status])
+  @@index([listingType])
+  @@index([askingPrice])
+  @@index([yieldPercent])
+  @@index([createdAt])
+}
+
+enum MarketplaceOfferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+model MarketplaceOffer {
+  id          String                 @id @default(cuid())
+  listingId   String
+  buyerId     String
+  offerPrice  Float
+  message     String?
+  status      MarketplaceOfferStatus @default(PENDING)
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+
+  listing MarketplaceListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyer   User               @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+
+  @@index([listingId])
+  @@index([buyerId])
+  @@index([status])
 }
 
 // ─── Messages ───────────────────────────────────────────────────────

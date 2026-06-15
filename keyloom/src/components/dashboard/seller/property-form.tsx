@@ -67,7 +67,7 @@ export function PropertyForm({ sellerId }: { sellerId: string }) {
         ))}
       </div>
 
-      <form action={handleSubmit} className="rounded-xl border bg-card p-6">
+      <form action={handleSubmit} className="rounded-2xl border border-primary/10 bg-white p-6">
         {/* Step 0: Basic Info */}
         <div className={step === 0 ? "" : "hidden"}>
           <h2 className="mb-4 text-lg font-semibold">Basic Information</h2>

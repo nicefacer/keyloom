@@ -52,7 +52,7 @@ export default async function SellerProperties() {
           {properties.map((property) => (
             <div
               key={property.id}
-              className="rounded-xl border bg-card p-6 transition hover:shadow-sm"
+              className="rounded-2xl border border-primary/10 bg-white p-6 transition hover:shadow-sm"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">

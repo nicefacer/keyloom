@@ -41,7 +41,7 @@ export default async function PropertyDetail({
         {/* Main Content */}
         <div className="lg:col-span-2 space-y-6">
           {/* Header */}
-          <div className="rounded-xl border bg-card p-6">
+          <div className="rounded-2xl border border-primary/10 bg-white p-6">
             <div className="flex h-48 items-center justify-center rounded-lg bg-muted text-6xl">
               {property.propertyType === "CONDO"
                 ? "\u{1F3E2}"
@@ -66,7 +66,7 @@ export default async function PropertyDetail({
 
           {/* Property Details */}
           {property.bedrooms && (
-            <div className="rounded-xl border bg-card p-6">
+            <div className="rounded-2xl border border-primary/10 bg-white p-6">
               <h2 className="mb-4 text-lg font-semibold">Property Details</h2>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <div>
@@ -96,7 +96,7 @@ export default async function PropertyDetail({
           )}
 
           {/* Financial Analysis */}
-          <div className="rounded-xl border bg-card p-6">
+          <div className="rounded-2xl border border-primary/10 bg-white p-6">
             <h2 className="mb-4 text-lg font-semibold">Financial Analysis</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-3">
@@ -179,7 +179,7 @@ export default async function PropertyDetail({
           </div>
 
           {/* Seller Info */}
-          <div className="rounded-xl border bg-card p-6">
+          <div className="rounded-2xl border border-primary/10 bg-white p-6">
             <h2 className="mb-4 text-lg font-semibold">Seller</h2>
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-lg font-medium">
@@ -200,7 +200,7 @@ export default async function PropertyDetail({
         {/* Sidebar - Make Offer */}
         <div className="space-y-4">
           <div className="sticky top-4 space-y-4">
-            <div className="rounded-xl border bg-card p-6">
+            <div className="rounded-2xl border border-primary/10 bg-white p-6">
               <h2 className="mb-4 text-lg font-semibold">Make an Offer</h2>
               <MakeOfferForm
                 propertyId={property.id}

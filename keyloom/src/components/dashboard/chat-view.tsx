@@ -69,7 +69,7 @@ export function ChatView({
   const otherName = messages.find((m) => m.senderId !== currentUserId)?.senderName || "User";
 
   return (
-    <div className="flex flex-col rounded-xl border bg-card" style={{ height: "calc(100vh - 200px)" }}>
+    <div className="flex flex-col rounded-2xl border border-primary/10 bg-white" style={{ height: "calc(100vh - 200px)" }}>
       <div className="border-b px-6 py-4">
         <div className="flex items-center gap-3">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-sm font-medium">

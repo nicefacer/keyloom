@@ -44,7 +44,7 @@ export function ContractExplainer({
           {loading ? "Analyzing contract..." : "Explain This Contract"}
         </button>
       ) : (
-        <div className="rounded-xl border bg-card">
+        <div className="rounded-2xl border border-primary/10 bg-white">
           <div className="flex items-center justify-between border-b px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-xs">
